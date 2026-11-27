@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raqam Bozori — цена номера по цифрам и буквам</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2F8; --surface:#FFFFFF; --ink:#0F1B33; --muted:#53617E; --line:#CBD5E6;
+  --btn:#1B3F95; --btn-ink:#FFFFFF; --soft:#E1E9FA; --gold:#C98A00; --gold-bg:#FFF1CC;
+  --stage:#12306F; --ok:#16774D;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0B1324; --surface:#131F3B; --ink:#E7EDFB; --muted:#9AA9C9; --line:#2A3A63;
+    --btn:#8FAEFF; --btn-ink:#0B1324; --soft:#1B2B52; --gold:#F2B93B; --gold-bg:#3A2D0B;
+    --stage:#0F2656; --ok:#4FC590;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B1324; --surface:#131F3B; --ink:#E7EDFB; --muted:#9AA9C9; --line:#2A3A63;
+  --btn:#8FAEFF; --btn-ink:#0B1324; --soft:#1B2B52; --gold:#F2B93B; --gold-bg:#3A2D0B;
+  --stage:#0F2656; --ok:#4FC590;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;flex-wrap:wrap}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:10px}
+.brand i{width:26px;height:18px;border-radius:3px;background:linear-gradient(90deg,#0A3A9C 0 30%,#fff 30% 100%);border:2px solid var(--ink);display:block}
+.nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.nav a{color:var(--muted);text-decoration:none;font-weight:500}
+.nav a:hover{color:var(--ink)}
+.favbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:500}
+
+/* hero */
+h1{font-size:clamp(32px,5.2vw,54px);line-height:1.04;letter-spacing:-.025em;margin:18px 0 12px;font-weight:700;max-width:16em}
+.lead{color:var(--muted);max-width:44em;margin:0 0 24px;font-size:17px}
+
+.stage{background:
+  repeating-linear-gradient(45deg,rgba(255,255,255,.055) 0 1px,transparent 1px 30px),
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.055) 0 1px,transparent 1px 30px),
+  var(--stage);
+  border-radius:20px;padding:clamp(22px,4vw,44px) clamp(14px,3vw,32px) 22px;color:#fff;text-align:center}
+.stage .plate{--ps:clamp(30px,9.2vw,78px)}
+.stage-note{min-height:1.6em;margin:16px 0 4px;font-size:14px;color:#D4DEF7}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:12px;padding:8px 12px;cursor:pointer;text-align:left;line-height:1.25}
+.chip:hover{background:rgba(255,255,255,.2)}
+.chip[aria-pressed="true"]{background:#fff;color:#12306F;border-color:#fff}
+.chip small{display:block;font-size:13px;opacity:.85}
+.chip b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:19px;font-weight:600;letter-spacing:.02em}
+.chips:focus-within{outline:none}
+.stage :focus-visible{outline-color:#fff}
+
+/* plate */
+.plate{--ps:22px;font-size:var(--ps);display:inline-flex;align-items:stretch;background:#fff;color:#0B0B0B;border:.06em solid #0B0B0B;border-radius:.17em;font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-weight:600;line-height:1;letter-spacing:.04em;box-shadow:0 .09em 0 rgba(0,0,0,.28);overflow:hidden;max-width:100%;text-align:left}
+.plate .strip{background:#0A3A9C;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.14em;padding:.12em .2em;font-size:.32em;letter-spacing:.08em}
+.plate .strip b{font-weight:700;font-size:1.15em}
+.flag{display:block;width:2.1em;height:1.3em;border-radius:.1em;background:linear-gradient(#1EB1E7 0 31%,#CE1126 31% 35%,#fff 35% 65%,#CE1126 65% 69%,#1EB53A 69%)}
+.plate .reg{display:flex;align-items:center;padding:.1em .17em .1em .2em;border-right:.045em solid #0B0B0B}
+.plate .rest{display:flex;align-items:center;gap:.22em;padding:.1em .22em .1em .2em}
+.plate input{font:inherit;letter-spacing:inherit;color:inherit;background:transparent;border:0;padding:0;margin:0;text-align:center;text-transform:uppercase;border-radius:.08em;min-width:0;width:calc(var(--n)*(1ch + .05em) + .12em)}
+.plate input:focus-visible{outline:.055em solid #1B3F95;outline-offset:.03em;background:rgba(27,63,149,.1)}
+.plate input::placeholder{color:#9AA3B5}
+
+/* result */
+.result{background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-top:16px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0;overflow:hidden}
+.price-col{padding:24px;display:flex;flex-direction:column;gap:10px;border-right:1px solid var(--line)}
+.tier{display:inline-block;align-self:flex-start;border:2px solid var(--muted);border-radius:6px;padding:1px 9px;font-weight:600;font-size:13px;color:var(--muted)}
+.tier-prem{border-color:var(--btn);color:var(--btn)}
+.tier-excl{border-color:var(--gold);color:var(--gold);background:var(--gold-bg)}
+.tier-good{border-color:var(--ok);color:var(--ok)}
+.bigprice{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:clamp(44px,7vw,72px);line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.bigprice span{font-family:Onest,system-ui,sans-serif;font-size:.3em;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:.2em}
+.pct{color:var(--muted);margin:0;font-size:15px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:500;font-size:14px}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tablewrap{overflow-x:auto;padding:12px 8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 16px;text-align:left;vertical-align:top}
+thead th{font-weight:500;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)}
+tbody tr+tr td{border-top:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.total td{font-weight:700;border-top:2px solid var(--ink)!important;font-size:16px}
+
+/* sections */
+section{padding-top:56px}
+h2{font-size:clamp(25px,3.6vw,36px);letter-spacing:-.02em;margin:0 0 6px;line-height:1.1}
+.sub{color:var(--muted);margin:0 0 20px;max-width:46em}
+.controls{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-items:end}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:500}
+.field input[type=text],.field select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
+.field input.mono{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px}
+.field .hintline{font-size:12px;color:var(--muted);margin-top:4px;min-height:1.3em}
+.check{display:flex;align-items:center;gap:8px;min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--btn)}
+.status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 2px 12px;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card .plate{--ps:21px;align-self:flex-start}
+.cprice{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cprice .amt{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:30px;font-variant-numeric:tabular-nums;line-height:1}
+.cprice .cur{color:var(--muted);font-size:14px;margin-left:-4px}
+.why{list-style:none;margin:0;padding:0;font-size:14px;color:var(--muted)}
+.why b{color:var(--ink);font-weight:500}
+.match{margin:0;font-size:13px;font-weight:600;color:var(--ok)}
+.cact{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.cact .btn{padding:6px 10px;font-size:13px}
+.heart[aria-pressed="true"]{background:var(--gold-bg);border-color:var(--gold);color:var(--gold)}
+.empty{grid-column:1/-1;background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted)}
+.more{display:flex;justify-content:center;margin-top:18px}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.rbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 6px 10px;overflow-x:auto}
+.rbox h3{margin:12px 16px 4px;font-size:17px}
+.formula{background:var(--soft);border-radius:14px;padding:14px 18px;margin-bottom:16px;font-weight:500}
+footer{padding:48px 0 40px;color:var(--muted);font-size:14px}
+
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);padding:24px;max-width:min(440px,calc(100vw - 32px));width:100%}
+dialog::backdrop{background:rgba(5,10,25,.6)}
+dialog h3{margin:0 0 14px}
+dialog .plate{--ps:30px;margin-bottom:12px}
+dialog input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;margin:6px 0 8px}
+.err{color:#C0392B;font-size:14px;min-height:1.3em;margin:0 0 8px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .err{color:#FF8E7E}}
+:root[data-theme="dark"] .err{color:#FF8E7E}
+
+@media (max-width:760px){
+  .result{grid-template-columns:minmax(0,1fr)}
+  .price-col{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#calc"><i aria-hidden="true"></i>Raqam Bozori</a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#calc">Оценка</a>
+      <a href="#catalog">Каталог</a>
+      <a href="#rules">Как считаем</a>
+      <button class="favbtn" id="favTop" type="button">Избранное: <span id="favCount">0</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="calc" style="padding-top:12px">
+      <h1>Сколько стоит ваш номер</h1>
+      <p class="lead">Цена зависит от цифр, букв и региона. Три одинаковые цифры стоят дороже трёх разных, пара одинаковых букв — дороже разных. Меняйте номер прямо на табличке — расчёт обновляется сразу.</p>
+
+      <div class="stage">
+        <span class="plate" role="group" aria-label="Редактор номера">
+          <span class="strip" aria-hidden="true"><i class="flag"></i><b>UZ</b></span>
+          <span class="reg"><input id="inReg" style="--n:2" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Код региона, две цифры" placeholder="01"></span>
+          <span class="rest">
+            <input id="inCh" style="--n:1" maxlength="1" autocomplete="off" autocapitalize="characters" aria-label="Буква серии" placeholder="A">
+            <input id="inNum" style="--n:3" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Три цифры номера" placeholder="777">
+            <input id="inLs" style="--n:2" maxlength="2" autocomplete="off" autocapitalize="characters" aria-label="Две буквы в конце" placeholder="AA">
+          </span>
+        </span>
+        <p class="stage-note" id="stageNote" aria-live="polite"></p>
+        <div class="chips" id="chips" role="group" aria-label="Примеры номеров"></div>
+      </div>
+
+      <div class="result">
+        <div class="price-col">
+          <span class="tier" id="tier" hidden></span>
+          <div class="bigprice" id="price">—</div>
+          <p class="pct" id="pct"></p>
+          <div class="btnrow">
+            <button class="btn" id="simDigits" type="button">Похожие по цифрам</button>
+            <button class="btn" id="simLetters" type="button">Похожие по буквам</button>
+            <button class="btn primary" id="buyNow" type="button">Оставить заявку</button>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Что учитываем</th><th>Почему</th><th class="n">Коэффициент</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog">
+      <h2>Каталог номеров</h2>
+      <p class="sub">Введите цифры или буквы — покажем такие же и похожие: с одной отличающейся цифрой или буквой, с другим порядком, того же типа.</p>
+
+      <div class="controls">
+        <div class="field">
+          <label for="qDigits">Цифры</label>
+          <input class="mono" id="qDigits" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="777">
+          <div class="hintline">1–3 цифры</div>
+        </div>
+        <div class="field">
+          <label for="qLetters">Буквы</label>
+          <input class="mono" id="qLetters" type="text" maxlength="3" autocomplete="off" autocapitalize="characters" placeholder="AA">
+          <div class="hintline">1–3 буквы, можно кириллицей</div>
+        </div>
+        <div class="field">
+          <label for="qRegion">Регион</label>
+          <select id="qRegion"></select>
+        </div>
+        <div class="field">
+          <label for="qSort">Порядок</label>
+          <select id="qSort">
+            <option value="rel">Сначала похожие</option>
+            <option value="desc">Дороже сначала</option>
+            <option value="asc">Дешевле сначала</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="qFav"> Только избранное</label>
+        </div>
+        <div class="field"><button class="btn" id="qReset" type="button" style="min-height:44px;width:100%">Сбросить</button></div>
+      </div>
+
+      <div class="status"><span id="count" aria-live="polite"></span><span id="queryNote"></span></div>
+      <div class="grid" id="grid"></div>
+      <div class="more"><button class="btn" id="more" type="button" hidden>Показать ещё</button></div>
+    </section>
+
+    <section id="rules">
+      <h2>Как считаем цену</h2>
+      <p class="sub">Всё считается по одной формуле. Чем реже комбинация, тем больше коэффициент.</p>
+      <div class="formula" id="formula"></div>
+      <div class="rules">
+        <div class="rbox"><h3>Цифры</h3><table><thead><tr><th>Тип</th><th>Пример</th><th class="n">×</th></tr></thead><tbody id="ruleD"></tbody></table></div>
+        <div class="rbox"><h3>Буквы</h3><table><thead><tr><th>Тип</th><th>Пример</th><th class="n">×</th></tr></thead><tbody id="ruleL"></tbody></table></div>
+        <div class="rbox"><h3>Комбо и регион</h3><table><thead><tr><th>Условие</th><th>Пример</th><th class="n">×</th></tr></thead><tbody id="ruleR"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Демонстрационный проект. Цены условные, каталог сгенерирован автоматически; сайт не связан с официальными продавцами номеров.</footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div id="dlgBody"></div>
+</dialog>
+
+<script>
+(function(){
+  "use strict";
+  var BASE = 1200000;
+  var REG = [
+    {c:"01",n:"Ташкент",m:1.3},{c:"10",n:"Ташкентская обл.",m:1.1},{c:"20",n:"Сырдарья",m:1},
+    {c:"25",n:"Джизак",m:1},{c:"30",n:"Самарканд",m:1},{c:"40",n:"Фергана",m:1},
+    {c:"50",n:"Наманган",m:1},{c:"60",n:"Андижан",m:1},{c:"70",n:"Кашкадарья",m:1},
+    {c:"75",n:"Сурхандарья",m:1},{c:"80",n:"Бухара",m:1},{c:"85",n:"Навои",m:1},
+    {c:"90",n:"Хорезм",m:1},{c:"95",n:"Каракалпакстан",m:1}
+  ];
+  var LET = "ABCDEFGHKLMNOPRSTUVXYZ";
+  var CYR = {"А":"A","В":"B","С":"C","Е":"E","Н":"H","К":"K","М":"M","О":"O","Р":"P","Т":"T","Х":"X","У":"Y"};
+
+  var DIGIT_RULES = [
+    ["Счастливая тройка","777, 888, 999",25],
+    ["Три одинаковые цифры","111, 444, 555",12],
+    ["Культовый номер","001, 007",10],
+    ["Круглое число","100, 400, 900",7],
+    ["Цифры по порядку","123, 456, 789",6],
+    ["Цифры по убыванию","321, 654, 987",5],
+    ["Зеркальный номер","121, 585",3],
+    ["Две одинаковые цифры","112, 455",2],
+    ["Все цифры разные","482, 619",1]
+  ];
+  var LETTER_RULES = [
+    ["Три одинаковые буквы","A 123 AA",5],
+    ["Две одинаковые буквы","B 123 CC",3],
+    ["Первая буква повторяется","A 123 AB",1.4],
+    ["Все буквы разные","A 123 BC",1]
+  ];
+
+  function $(s){return document.querySelector(s);}
+  function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"\u00A0");}
+  function short(n){return n>=1e6 ? (Math.round(n/1e5)/10).toString().replace(".",",")+" млн" : fmt(n);}
+  function mx(m){return "×"+String(m).replace(".",",");}
+  function cleanDigits(s,max){return s.replace(/\D/g,"").slice(0,max);}
+  function cleanLetters(s,max){
+    return s.toUpperCase().split("").map(function(c){return CYR[c]||c;}).filter(function(c){return /[A-Z]/.test(c);}).join("").slice(0,max);
+  }
+
+  /* ---------- pricing ---------- */
+  function classifyDigits(n){
+    var a=+n[0], b=+n[1], c=+n[2];
+    if(a===b && b===c) return (n==="777"||n==="888"||n==="999") ? {t:"luck",m:25,l:"Счастливая тройка"} : {t:"triple",m:12,l:"Три одинаковые цифры"};
+    if(n==="001"||n==="007") return {t:"icon",m:10,l:"Культовый номер"};
+    if(b===a+1 && c===b+1) return {t:"up",m:6,l:"Цифры по порядку"};
+    if(b===a-1 && c===b-1) return {t:"down",m:5,l:"Цифры по убыванию"};
+    if(b===0 && c===0) return {t:"round",m:7,l:"Круглое число"};
+    if(a===c) return {t:"mirror",m:3,l:"Зеркальный номер"};
+    if(a===b || b===c) return {t:"pair",m:2,l:"Две одинаковые цифры"};
+    return {t:"diff",m:1,l:"Все цифры разные"};
+  }
+  function classifyLetters(ch,ls){
+    var x=ls[0], y=ls[1];
+    if(ch===x && x===y) return {t:"triple",m:5,l:"Три одинаковые буквы"};
+    if(x===y) return {t:"pair",m:3,l:"Две одинаковые буквы"};
+    if(ch===x || ch===y) return {t:"rep",m:1.4,l:"Первая буква повторяется"};
+    return {t:"diff",m:1,l:"Все буквы разные"};
+  }
+  function isValid(p){
+    return /^\d{2}$/.test(p.reg) && /^[A-Z]$/.test(p.ch) && /^\d{3}$/.test(p.num) && p.num!=="000" && /^[A-Z]{2}$/.test(p.ls);
+  }
+  function priceOf(p){
+    var d=classifyDigits(p.num), l=classifyLetters(p.ch,p.ls);
+    var combo=(d.m>=12 && l.m>=3)?1.5:1;
+    var r=null; for(var i=0;i<REG.length;i++){ if(REG[i].c===p.reg){ r=REG[i]; break; } }
+    var rm=r?r.m:1;
+    var tm=d.m*l.m*combo;
+    var total=Math.round(BASE*tm*rm/10000)*10000;
+    var tier = tm>=60 ? ["Эксклюзив","excl"] : tm>=12 ? ["Премиум","prem"] : tm>=3 ? ["Хороший","good"] : ["Стандарт","std"];
+    return {total:total,d:d,l:l,combo:combo,region:r,rm:rm,tm:tm,tier:tier[0],tierCls:tier[1]};
+  }
+
+  /* ---------- catalog ---------- */
+  function rng(seed){
+    return function(){
+      seed|=0; seed=seed+0x6D2B79F5|0;
+      var t=Math.imul(seed^seed>>>15,1|seed);
+      t=t+Math.imul(t^t>>>7,61|t)^t;
+      return ((t^t>>>14)>>>0)/4294967296;
+    };
+  }
+  var R=rng(20261014);
+  function ri(n){return Math.floor(R()*n);}
+  function genDigits(){
+    var k=R(), d, a, b;
+    if(k<.10){ d=1+ri(9); return ""+d+d+d; }
+    if(k<.16){ d=ri(8); return ""+d+(d+1)+(d+2); }
+    if(k<.20){ d=2+ri(8); return ""+d+(d-1)+(d-2); }
+    if(k<.26){ return ""+(1+ri(9))+"00"; }
+    if(k<.32){ a=1+ri(9); b=ri(10); return ""+a+b+a; }
+    if(k<.45){ a=1+ri(9); b=ri(10); return R()<.5 ? ""+a+a+b : ""+a+b+b; }
+    return String(1+ri(999)).padStart(3,"0");
+  }
+  function genLetters(){
+    var ch=LET[ri(LET.length)], x=LET[ri(LET.length)], y=LET[ri(LET.length)], k=R();
+    if(k<.10) y=x;
+    else if(k<.14){ x=ch; y=ch; }
+    else if(k<.20) x=ch;
+    return {ch:ch, ls:x+y};
+  }
+  function genRegion(){
+    var k=R();
+    if(k<.30) return "01";
+    if(k<.40) return "10";
+    return REG[2+ri(REG.length-2)].c;
+  }
+  var CATALOG=[], BYNAME={}, seen={};
+  while(CATALOG.length<2200){
+    var dg=genDigits(); if(dg==="000") continue;
+    var lt=genLetters();
+    var p={reg:genRegion(),ch:lt.ch,num:dg,ls:lt.ls};
+    p.name=p.reg+" "+p.ch+" "+p.num+" "+p.ls;
+    if(seen[p.name]) continue;
+    seen[p.name]=1;
+    p.price=priceOf(p);
+    CATALOG.push(p); BYNAME[p.name]=p;
+  }
+  var SORTED=CATALOG.map(function(p){return p.price.total;}).sort(function(a,b){return a-b;});
+
+  /* ---------- similarity ---------- */
+  function sortStr(s){return s.split("").sort().join("");}
+  function digitScore(q,n){
+    if(!q) return {s:100};
+    var i,j,m;
+    if(q.length===3){
+      if(q===n) return {s:100,tag:"Цифры совпадают"};
+      var dist=0; for(i=0;i<3;i++) if(q[i]!==n[i]) dist++;
+      if(dist===1) return {s:70,tag:"Отличается одна цифра"};
+      if(sortStr(q)===sortStr(n)) return {s:60,tag:"Те же цифры в другом порядке"};
+      var cq=classifyDigits(q), cn=classifyDigits(n);
+      if(cq.t===cn.t && cq.t!=="diff") return {s:45,tag:"Тот же тип: "+cn.l.toLowerCase()};
+      return {s:0};
+    }
+    if(n.indexOf(q)>-1) return {s:n.indexOf(q)===0?95:90,tag:"Содержит "+q};
+    if(q.length===2){
+      for(i=0;i<=1;i++){ m=0; for(j=0;j<2;j++) if(n[i+j]!==q[j]) m++; if(m===1) return {s:50,tag:"Похоже на "+q}; }
+    }
+    return {s:0};
+  }
+  function letterScore(q,p){
+    if(!q) return {s:100};
+    var i,m,full=p.ch+p.ls;
+    if(q.length===3){
+      if(q===full) return {s:100,tag:"Буквы совпадают"};
+      m=0; for(i=0;i<3;i++) if(q[i]!==full[i]) m++;
+      if(m===1) return {s:70,tag:"Отличается одна буква"};
+      if(sortStr(q)===sortStr(full)) return {s:60,tag:"Те же буквы в другом порядке"};
+      var tq=classifyLetters(q[0],q.slice(1)), tp=classifyLetters(p.ch,p.ls);
+      if(tq.t===tp.t && tp.t!=="diff") return {s:45,tag:"Тот же тип: "+tp.l.toLowerCase()};
+      return {s:0};
+    }
+    if(q.length===2){
+      if(q===p.ls) return {s:100,tag:"Буквы совпадают"};
+      m=0; for(i=0;i<2;i++) if(q[i]!==p.ls[i]) m++;
+      if(m===1) return {s:70,tag:"Отличается одна буква"};
+      if(q[1]+q[0]===p.ls) return {s:65,tag:"Буквы в обратном порядке"};
+      if(q[0]===q[1] && p.ls[0]===p.ls[1]) return {s:45,tag:"Тоже две одинаковые буквы"};
+      return {s:0};
+    }
+    if(p.ls.indexOf(q)>-1) return {s:90,tag:"Содержит "+q};
+    if(p.ch===q) return {s:75,tag:"Серия "+q};
+    return {s:0};
+  }
+
+  /* ---------- plate html ---------- */
+  function plateHTML(p){
+    return '<span class="plate" role="img" aria-label="Номер '+p.reg+' '+p.ch+' '+p.num+' '+p.ls+'">'+
+      '<span class="strip" aria-hidden="true"><i class="flag"></i><b>UZ</b></span>'+
+      '<span class="reg">'+p.reg+'</span>'+
+      '<span class="rest"><span>'+p.ch+'</span><span>'+p.num+'</span><span>'+p.ls+'</span></span></span>';
+  }
+
+  /* ---------- favorites ---------- */
+  var favs={};
+  try{ var raw=localStorage.getItem("rb_favs"); if(raw){ JSON.parse(raw).forEach(function(k){favs[k]=1;}); } }catch(e){}
+  function saveFavs(){ try{ localStorage.setItem("rb_favs",JSON.stringify(Object.keys(favs))); }catch(e){} }
+  function updateFavCount(){ $("#favCount").textContent=Object.keys(favs).length; }
+
+  /* ---------- helpers ---------- */
+  var reduce=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function go(sel){ $(sel).scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"}); }
+
+  /* ---------- hero calculator ---------- */
+  var inReg=$("#inReg"), inCh=$("#inCh"), inNum=$("#inNum"), inLs=$("#inLs");
+  var PRESETS=[
+    ["Все разные",{reg:"01",ch:"A",num:"482",ls:"BC"}],
+    ["Две одинаковые цифры",{reg:"01",ch:"A",num:"488",ls:"BC"}],
+    ["Три одинаковые цифры",{reg:"01",ch:"A",num:"444",ls:"BC"}],
+    ["Пара букв",{reg:"01",ch:"A",num:"482",ls:"BB"}],
+    ["Тройка и пара букв",{reg:"01",ch:"A",num:"777",ls:"AA"}]
+  ];
+  function readPlate(){ return {reg:inReg.value,ch:inCh.value,num:inNum.value,ls:inLs.value}; }
+  function setPlate(p){ inReg.value=p.reg; inCh.value=p.ch; inNum.value=p.num; inLs.value=p.ls; updateCalc(); }
+
+  function renderChips(){
+    var cur=readPlate(), html="";
+    PRESETS.forEach(function(pr,i){
+      var p=pr[1], active = p.reg===cur.reg && p.ch===cur.ch && p.num===cur.num && p.ls===cur.ls;
+      html+='<button class="chip" type="button" data-i="'+i+'" aria-pressed="'+active+'"><small>'+pr[0]+'</small><b>'+p.num+' '+p.ls+' · '+short(priceOf(p).total)+'</b></button>';
+    });
+    $("#chips").innerHTML=html;
+  }
+
+  var currentValid=null;
+  function updateCalc(){
+    var p=readPlate(), note=$("#stageNote"), rows=$("#rows");
+    var ok=isValid(p);
+    ["#simDigits","#simLetters","#buyNow"].forEach(function(s){ $(s).disabled=!ok; });
+    renderChips();
+    if(!ok){
+      currentValid=null;
+      $("#price").innerHTML="—";
+      $("#tier").hidden=true;
+      $("#pct").textContent="";
+      rows.innerHTML='<tr><td colspan="3" style="color:var(--muted)">Заполните номер полностью: регион, буква, три цифры и две буквы.</td></tr>';
+      note.textContent = p.num==="000" ? "Номер 000 не выдаётся — выберите другие цифры." : "";
+      return;
+    }
+    currentValid=p;
+    var pr=priceOf(p);
+    $("#price").innerHTML=fmt(pr.total)+"<span>сум</span>";
+    var t=$("#tier"); t.hidden=false; t.textContent=pr.tier; t.className="tier tier-"+pr.tierCls;
+    var below=0; for(var i=0;i<SORTED.length;i++){ if(SORTED[i]<pr.total) below++; else break; }
+    var pct=Math.round(below/SORTED.length*100);
+    $("#pct").textContent = pct<=3 ? "Среди самых доступных номеров каталога" : "Дороже, чем "+pct+"% номеров в каталоге";
+    var h='<tr><td>Базовая цена</td><td>Любой номер</td><td class="n">'+fmt(BASE)+'&nbsp;сум</td></tr>';
+    h+='<tr><td>Цифры '+p.num+'</td><td>'+pr.d.l+'</td><td class="n">'+mx(pr.d.m)+'</td></tr>';
+    h+='<tr><td>Буквы '+p.ls+'</td><td>'+pr.l.l+'</td><td class="n">'+mx(pr.l.m)+'</td></tr>';
+    if(pr.combo>1) h+='<tr><td>Комбо</td><td>Редкие цифры и пара букв вместе</td><td class="n">'+mx(pr.combo)+'</td></tr>';
+    h+='<tr><td>Регион '+p.reg+'</td><td>'+(pr.region?pr.region.n:"Нет в списке")+'</td><td class="n">'+mx(pr.rm)+'</td></tr>';
+    h+='<tr class="total"><td>Итого</td><td></td><td class="n">'+fmt(pr.total)+'&nbsp;сум</td></tr>';
+    rows.innerHTML=h;
+    note.textContent = pr.region ? "" : "Региона "+p.reg+" нет в списке — коэффициент региона ×1.";
+  }
+
+  function bindPlateInput(el,clean,max,next){
+    el.addEventListener("input",function(e){
+      el.value=clean(el.value,max);
+      if(next && el.value.length===max && e.inputType && e.inputType.indexOf("delete")!==0){ next.focus(); next.select(); }
+      updateCalc();
+    });
+    el.addEventListener("focus",function(){ el.select(); });
+  }
+  bindPlateInput(inReg,cleanDigits,2,inCh);
+  bindPlateInput(inCh,cleanLetters,1,inNum);
+  bindPlateInput(inNum,cleanDigits,3,inLs);
+  bindPlateInput(inLs,cleanLetters,2,null);
+
+  $("#chips").addEventListener("click",function(e){
+    var b=e.target.closest(".chip"); if(!b) return;
+    setPlate(PRESETS[+b.dataset.i][1]);
+  });
+
+  /* ---------- catalog ---------- */
+  var st={digits:"",letters:"",region:"",sort:"rel",fav:false,shown:24};
+  var qD=$("#qDigits"), qL=$("#qLetters"), qR=$("#qRegion"), qS=$("#qSort"), qF=$("#qFav");
+  qR.innerHTML='<option value="">Все регионы</option>'+REG.map(function(r){return '<option value="'+r.c+'">'+r.c+' — '+r.n+'</option>';}).join("");
+
+  function search(){
+    var res=[];
+    for(var i=0;i<CATALOG.length;i++){
+      var p=CATALOG[i];
+      if(st.region && p.reg!==st.region) continue;
+      if(st.fav && !favs[p.name]) continue;
+      var score=100, tags=[], used=0;
+      if(st.digits){
+        var d=digitScore(st.digits,p.num); if(!d.s) continue;
+        score=d.s; used++; if(d.tag) tags.push(d.tag);
+      }
+      if(st.letters){
+        var l=letterScore(st.letters,p); if(!l.s) continue;
+        score = used ? (score+l.s)/2 : l.s; if(l.tag) tags.push(l.tag);
+      }
+      res.push({p:p,score:score,tags:tags});
+    }
+    var hasQ=st.digits||st.letters;
+    res.sort(function(a,b){
+      if(st.sort==="asc") return a.p.price.total-b.p.price.total;
+      if(st.sort==="desc") return b.p.price.total-a.p.price.total;
+      if(hasQ && b.score!==a.score) return b.score-a.score;
+      return b.p.price.total-a.p.price.total;
+    });
+    return res;
+  }
+
+  function plural(n,a,b,c){
+    var m=n%100, k=n%10;
+    if(m>10 && m<20) return c;
+    if(k===1) return a;
+    if(k>1 && k<5) return b;
+    return c;
+  }
+
+  function renderCatalog(){
+    var res=search(), grid=$("#grid");
+    $("#count").textContent="Найдено "+res.length+" "+plural(res.length,"номер","номера","номеров");
+    var q=[]; if(st.digits) q.push("цифры «"+st.digits+"»"); if(st.letters) q.push("буквы «"+st.letters+"»");
+    $("#queryNote").textContent = q.length ? "Похожие: "+q.join(" и ") : "";
+    if(!res.length){
+      grid.innerHTML='<div class="empty">Ничего не нашли. Уберите регион или оставьте только цифры либо только буквы.</div>';
+      $("#more").hidden=true; return;
+    }
+    var html="", list=res.slice(0,st.shown);
+    list.forEach(function(r){
+      var p=r.p, pr=p.price, fav=!!favs[p.name];
+      html+='<article class="card">'+plateHTML(p)+
+        '<div class="cprice"><span class="amt">'+fmt(pr.total)+'</span><span class="cur">сум</span><span class="tier tier-'+pr.tierCls+'">'+pr.tier+'</span></div>'+
+        '<ul class="why"><li><b>Цифры:</b> '+pr.d.l+' ('+mx(pr.d.m)+')</li><li><b>Буквы:</b> '+pr.l.l+' ('+mx(pr.l.m)+')</li></ul>'+
+        (r.tags.length?'<p class="match">'+r.tags.join(", ")+'</p>':'')+
+        '<div class="cact" data-id="'+p.name+'">'+
+          '<button class="btn" type="button" data-a="sd">Похожие цифры</button>'+
+          '<button class="btn" type="button" data-a="sl">Похожие буквы</button>'+
+          '<button class="btn heart" type="button" data-a="fav" aria-pressed="'+fav+'" aria-label="'+(fav?"Убрать из избранного":"В избранное")+'">'+(fav?"♥":"♡")+'</button>'+
+          '<button class="btn primary" type="button" data-a="buy">Купить</button>'+
+        '</div></article>';
+    });
+    grid.innerHTML=html;
+    $("#more").hidden = res.length<=st.shown;
+  }
+
+  function syncInputs(){ qD.value=st.digits; qL.value=st.letters; qR.value=st.region; qS.value=st.sort; qF.checked=st.fav; }
+  function resetShown(){ st.shown=24; }
+
+  qD.addEventListener("input",function(){ qD.value=st.digits=cleanDigits(qD.value,3); resetShown(); renderCatalog(); });
+  qL.addEventListener("input",function(){ qL.value=st.letters=cleanLetters(qL.value,3); resetShown(); renderCatalog(); });
+  qR.addEventListener("change",function(){ st.region=qR.value; resetShown(); renderCatalog(); });
+  qS.addEventListener("change",function(){ st.sort=qS.value; resetShown(); renderCatalog(); });
+  qF.addEventListener("change",function(){ st.fav=qF.checked; resetShown(); renderCatalog(); });
+  $("#qReset").addEventListener("click",function(){ st={digits:"",letters:"",region:"",sort:"rel",fav:false,shown:24}; syncInputs(); renderCatalog(); });
+  $("#more").addEventListener("click",function(){ st.shown+=24; renderCatalog(); });
+
+  function similar(kind,p){
+    st.digits = kind==="d" ? p.num : "";
+    st.letters = kind==="l" ? p.ls : "";
+    st.region=""; st.fav=false; st.sort="rel"; st.shown=24;
+    syncInputs(); renderCatalog(); go("#catalog");
+  }
+
+  $("#grid").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-a]"); if(!b) return;
+    var id=b.parentNode.dataset.id, p=BYNAME[id], a=b.dataset.a;
+    if(a==="sd") similar("d",p);
+    else if(a==="sl") similar("l",p);
+    else if(a==="fav"){
+      if(favs[id]) delete favs[id]; else favs[id]=1;
+      saveFavs(); updateFavCount(); renderCatalog();
+    } else if(a==="buy") openDialog(p);
+  });
+
+  $("#simDigits").addEventListener("click",function(){ if(currentValid) similar("d",currentValid); });
+  $("#simLetters").addEventListener("click",function(){ if(currentValid) similar("l",currentValid); });
+  $("#buyNow").addEventListener("click",function(){ if(currentValid){ var p={reg:currentValid.reg,ch:currentValid.ch,num:currentValid.num,ls:currentValid.ls}; p.name=p.reg+" "+p.ch+" "+p.num+" "+p.ls; p.price=priceOf(p); openDialog(p); } });
+  $("#favTop").addEventListener("click",function(){
+    st.fav=true; st.digits=""; st.letters=""; st.region=""; st.shown=24; syncInputs(); renderCatalog(); go("#catalog");
+  });
+
+  /* ---------- dialog ---------- */
+  var dlg=$("#dlg");
+  function openDialog(p){
+    $("#dlgBody").innerHTML='<h3 id="dlgTitle">Заявка на номер</h3>'+plateHTML(p)+
+      '<p style="margin:0 0 8px"><b style="font-size:20px">'+fmt(p.price.total)+' сум</b> · '+p.price.tier+'</p>'+
+      '<label for="phone" style="font-size:14px;color:var(--muted)">Телефон для связи</label>'+
+      '<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67">'+
+      '<p class="err" id="phoneErr" aria-live="polite"></p>'+
+      '<div class="btnrow"><button class="btn primary" type="button" id="send">Отправить заявку</button><button class="btn" type="button" id="close">Закрыть</button></div>';
+    if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+    $("#close").addEventListener("click",closeDialog);
+    $("#send").addEventListener("click",function(){
+      var digits=$("#phone").value.replace(/\D/g,"");
+      if(digits.length<9){ $("#phoneErr").textContent="Введите номер телефона полностью, не меньше 9 цифр."; return; }
+      $("#dlgBody").innerHTML='<h3 id="dlgTitle">Заявка принята</h3>'+plateHTML(p)+
+        '<p style="color:var(--muted)">Это демонстрационный сайт: данные никуда не отправляются.</p>'+
+        '<div class="btnrow"><button class="btn primary" type="button" id="close2">Готово</button></div>';
+      $("#close2").addEventListener("click",closeDialog);
+    });
+  }
+  function closeDialog(){ if(dlg.close) dlg.close(); else dlg.removeAttribute("open"); }
+  dlg.addEventListener("click",function(e){ if(e.target===dlg) closeDialog(); });
+
+  /* ---------- rules section ---------- */
+  $("#formula").textContent="Цена = базовая цена "+fmt(BASE)+" сум × цифры × буквы × комбо × регион";
+  $("#ruleD").innerHTML=DIGIT_RULES.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="n">'+mx(r[2])+'</td></tr>';}).join("");
+  $("#ruleL").innerHTML=LETTER_RULES.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="n">'+mx(r[2])+'</td></tr>';}).join("");
+  $("#ruleR").innerHTML=
+    '<tr><td>Редкие цифры (×12 и выше) и пара или тройка букв</td><td>777 AA</td><td class="n">×1,5</td></tr>'+
+    '<tr><td>Регион 01, Ташкент</td><td>01 A 777 AA</td><td class="n">×1,3</td></tr>'+
+    '<tr><td>Регион 10, Ташкентская область</td><td>10 A 777 AA</td><td class="n">×1,1</td></tr>'+
+    '<tr><td>Остальные регионы</td><td>30 A 777 AA</td><td class="n">×1</td></tr>';
+
+  /* ---------- init ---------- */
+  setPlate({reg:"01",ch:"A",num:"777",ls:"AA"});
+  updateFavCount();
+  renderCatalog();
+})();
+</script>
+</body>
+</html>
